@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: order
+      POSTGRES_USER: docker
+      POSTGRES_PASSWORD: docker
+      PGPORT: 5555
+    ports:
+      - "5555:5555"
+    volumes:
+      - dbData:/var/lib/postgresql
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docker -d order -p 5555"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ordersystem:
+    build: .
+    environment:
+      POSTGRES_DB: order
+      POSTGRES_USER: docker
+      POSTGRES_PASSWORD: docker
+      PGPORT: 5555
+      DB_HOST: db
+    ports:
+      - "3000:3000"
+    networks:
+      - app-network
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbData:
+
+networks:
+  app-network:
